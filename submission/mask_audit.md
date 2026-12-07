@@ -1,4 +1,3 @@
-<!-- auto --> (bước 1 tự sinh file này; viết phần nhận xét của bạn ở cuối rồi xoá dòng auto)
 # Mask audit · A-0002 · decision 3/4
 
 Người dùng: Lo lx-0260 bi tre, doi sang xe khac phu hop giup toi.
@@ -41,4 +40,4 @@ Người dùng: Lo lx-0260 bi tre, doi sang xe khac phu hop giup toi.
 
 ## Nhận xét của bạn
 
-<!-- 3–5 câu: phần nào bị loại, vì sao tool result không được tính loss, điều gì xảy ra nếu dùng mode "everything". -->
+Phần mang loss chỉ là quyết định cuối của dòng: một `<tool_call>…</tool_call>` kèm `<|im_end|>`, 37 trên 1194 token. System prompt, schema 6 tool, lời người dùng, các lượt assistant trước và mọi `<tool_response>` đều nằm trong phần xám. Tool result không được tính loss vì đó là dữ liệu thế giới trả về; nếu train lên nó, model sẽ học tự viết observation và bịa kết quả tool thay vì gọi tool rồi chờ. Nếu dùng mode `everything`, loss rơi vào 1194 token, phần lớn là prompt và schema lặp lại ở mọi dòng, nên tín hiệu của quyết định bị loãng và model học thuộc cả lời người dùng lẫn tool result. `<|im_end|>` phải được tính loss để model biết dừng sau khi gọi tool, và prompt inference phải là prefix của text train để model học đúng phần nó sẽ sinh sau generation prompt.
